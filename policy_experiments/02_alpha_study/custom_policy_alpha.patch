@@ -1,0 +1,35 @@
+--- a/custom_policy.c
++++ b/custom_policy.c
+@@ -5,6 +5,23 @@
+ #include "custom_policy.h" //Provides the function prototypes for the custom policy
+ 
+ #include <stdint.h> //Provides fixed-size types such as uint64_t
++#include <math.h>
++#include <stdlib.h>
++
++/* Experiment part: Na Thy Tran
++ * Size-bias parameter for the supplementary experiment.
++ * score uses latency / size^alpha. alpha = 1.0 is the team's original policy;
++ * alpha = 0.0 ignores size completely. Read once from CACHE_SIZE_ALPHA. */
++static double size_alpha(void) {
++    static int ready = 0;
++    static double alpha = 1.0;
++    if (!ready) {
++        const char *s = getenv("CACHE_SIZE_ALPHA");
++        if (s != NULL) alpha = atof(s);
++        ready = 1;
++    }
++    return alpha;
++}
+ 
+ /*
+ Converts a client ID string into a repeatable number 
+@@ -127,7 +144,7 @@
+     }
+ 
+     /*Expensive, small resources receive a higher score*/
+-    latency_per_kib = (double)entry->origin_latency_ms / size_kib;
++    latency_per_kib = (double)entry->origin_latency_ms / pow(size_kib, size_alpha());
+     /*Reward repeated accesses
+      This prevents an old popular resource from becoming immortal
+     */frequency_factor = 1.0+(double)integer_log2(entry->frequency);
