@@ -59,5 +59,4 @@ not a universal measure of resource value.
 - main.c: command-line entry point.
 - run_experiments.py: workload analysis, policy/capacity runs, and charts.
 - tests/: unit tests and reference-trace regression checks.
-- REPORT.pdf / REPORT.docx: four-page project report.
-- PRESENTATION_SCRIPT.md: timed four-person video script.
+
